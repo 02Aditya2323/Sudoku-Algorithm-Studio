@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sudoku Algorithm Studio</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Sudoku Puzzle Generator, Solver &amp; Algorithm Visualizer</p>
+        <h1>Sudoku Algorithm Studio</h1>
+        <p>Generate a valid puzzle, watch MRV-guided backtracking unfold cell by cell, inspect the Sudoku constraint graph, then compare solved rows using LCS or scan for number sequences with KMP.</p>
+      </div>
+      <div class="status-pill" id="status-pill">Idle</div>
+    </section>
+
+    <section class="panel controls">
+      <div class="control-group">
+        <label for="difficulty-select">Difficulty</label>
+        <select id="difficulty-select" aria-label="Puzzle difficulty">
+          <option value="easy">Easy</option>
+          <option value="medium" selected>Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+      </div>
+
+      <button class="primary-btn" id="generate-btn">Generate Puzzle</button>
+      <button class="secondary-btn" id="solve-btn">Solve Visually</button>
+      <button class="secondary-btn" id="reset-btn">Reset Puzzle</button>
+      <button class="warning-btn" id="stop-btn" disabled>Stop</button>
+      <button class="secondary-btn" id="graph-toggle-btn">Show Graph View</button>
+
+      <div class="range-group">
+        <label for="speed-slider">Solve speed</label>
+        <input id="speed-slider" type="range" min="1" max="100" value="55" aria-label="Solver speed">
+        <strong id="speed-label">347 ms</strong>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="board-stack">
+        <section class="panel board-panel">
+          <div class="board-header">
+            <div>
+              <h2>Sudoku Grid</h2>
+              <p class="subtle" id="board-summary">Generating a new puzzle...</p>
+            </div>
+            <div>
+              <span class="meta-label" id="difficulty-label">Difficulty: Medium</span>
+            </div>
+          </div>
+
+          <div class="sudoku-board" id="sudoku-board" aria-label="Sudoku board"></div>
+          <div class="cell-tooltip hidden" id="cell-tooltip"></div>
+          <p class="board-note">Blue cells mark the current MRV choice, amber shows the number being tested, red marks a backtrack, green marks a confirmed placement, gold marks a KMP hit, and violet marks LCS matches.</p>
+        </section>
+
+        <section class="analysis-grid">
+          <section class="panel analysis-card">
+            <h3>LCS Row Comparison</h3>
+            <p class="subtle">Enter a 9-number row and compare it with the solved puzzle row you choose.</p>
+
+            <div class="form-stack">
+              <div class="row-inline">
+                <div>
+                  <label class="meta-label" for="lcs-row-select">Solved row</label>
+                  <select id="lcs-row-select" aria-label="Solved row to compare">
+                    <option value="0">Row 1</option>
+                    <option value="1">Row 2</option>
+                    <option value="2">Row 3</option>
+                    <option value="3">Row 4</option>
+                    <option value="4">Row 5</option>
+                    <option value="5">Row 6</option>
+                    <option value="6">Row 7</option>
+                    <option value="7">Row 8</option>
+                    <option value="8">Row 9</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="meta-label" for="lcs-input">Input row</label>
+                <input id="lcs-input" type="text" placeholder="Example: 5 3 4 6 7 8 9 1 2">
+              </div>
+
+              <button class="secondary-btn" id="lcs-btn">Compare with LCS</button>
+            </div>
+
+            <p class="mini-note" id="lcs-message">Solve the current puzzle first to compare against the final board.</p>
+            <div class="sequence-visual" id="lcs-visual"></div>
+          </section>
+
+          <section class="panel analysis-card">
+            <h3>KMP Sequence Search</h3>
+            <p class="subtle">Search the solved grid for a digit sequence inside any row or column.</p>
+
+            <div class="form-stack">
+              <div>
+                <label class="meta-label" for="kmp-input">Sequence</label>
+                <input id="kmp-input" type="text" placeholder="Example: 5 3 4">
+              </div>
+
+              <button class="secondary-btn" id="kmp-btn">Run KMP Search</button>
+            </div>
+
+            <p class="mini-note" id="kmp-message">Matches will highlight directly on the board once the puzzle is solved.</p>
+            <div class="sequence-visual" id="kmp-visual"></div>
+          </section>
+        </section>
+
+        <section class="panel graph-panel hidden" id="graph-panel">
+          <div class="graph-header">
+            <div>
+              <h3>Graph View</h3>
+              <p class="subtle">Each Sudoku cell is a node. Edges represent row, column, or box conflicts, and node colors update live as numbers change.</p>
+            </div>
+            <div class="graph-legend" id="graph-legend"></div>
+          </div>
+
+          <div class="graph-shell">
+            <svg class="graph-svg" id="graph-svg" viewBox="0 0 420 420" role="img" aria-label="Sudoku graph view"></svg>
+          </div>
+        </section>
+      </section>
+
+      <aside class="side-panel">
+        <section class="panel info-card">
+          <h3>Algorithm Info</h3>
+          <div class="info-grid">
+            <div class="info-block">
+              <span>Current algorithm</span>
+              <strong id="algorithm-name">Idle</strong>
+            </div>
+
+            <div class="info-block">
+              <span>Time complexity</span>
+              <strong id="algorithm-complexity">Ready</strong>
+            </div>
+
+            <div class="info-block">
+              <span>Latest decision</span>
+              <p id="algorithm-decision">Generate a puzzle to start the visualizer.</p>
+            </div>
+
+            <div class="stats">
+              <div class="stat">
+                <span>Attempts made</span>
+                <strong id="attempt-count">0</strong>
+              </div>
+              <div class="stat">
+                <span>Backtracks</span>
+                <strong id="backtrack-count">0</strong>
+              </div>
+              <div class="stat">
+                <span>Filled cells</span>
+                <strong id="filled-count">0</strong>
+              </div>
+              <div class="stat">
+                <span>Empty cells</span>
+                <strong id="empty-count">81</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel log-card">
+          <h3>Merge Sort Trace</h3>
+          <p class="subtle">During generation, valid candidates for each cell are merge-sorted before placement.</p>
+          <div class="log-list" id="merge-log"></div>
+        </section>
+
+        <section class="panel log-card">
+          <h3>Recent Actions</h3>
+          <p class="subtle">Solver, LCS, and KMP decisions stream here in real time.</p>
+          <div class="log-list" id="action-log"></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <script src="js/mergesort.js"></script>
+  <script src="js/mrv.js"></script>
+  <script src="js/backtracking.js"></script>
+  <script src="js/graph.js"></script>
+  <script src="js/lcs.js"></script>
+  <script src="js/kmp.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
